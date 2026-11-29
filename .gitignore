@@ -1,2 +1,16 @@
 .DS_Store
 *.log
+
+# Arquivos gerados por ferramentas de design e rascunhos locais
+.impeccable/
+.taste-skill/
+PRODUCT.md
+apresentacao/.taste/
+apresentacao/v1/
+
+# Fontes que a apresentacao nao usa
+apresentacao/fonts/Baloo2-800.woff2
+apresentacao/fonts/BigShouldersDisplay-800.woff2
+apresentacao/fonts/DotGothic16-400.woff2
+apresentacao/fonts/Nunito-400.woff2
+apresentacao/fonts/SchibstedGrotesk-400.woff2
