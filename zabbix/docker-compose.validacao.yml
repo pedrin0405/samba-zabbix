@@ -1,0 +1,21 @@
+# Ambiente descartavel so para validar o template (porta 8081; nao conflita com outros projetos)
+name: zbx-validacao
+services:
+  db:
+    image: postgres:15
+    environment: {POSTGRES_USER: zabbix, POSTGRES_PASSWORD: zabbix, POSTGRES_DB: zabbix}
+  server:
+    container_name: zabbix-server
+    image: zabbix/zabbix-server-pgsql:alpine-6.4-latest
+    environment: {DB_SERVER_HOST: db, POSTGRES_USER: zabbix, POSTGRES_PASSWORD: zabbix, POSTGRES_DB: zabbix}
+    depends_on: [db]
+  web:
+    image: zabbix/zabbix-web-nginx-pgsql:alpine-6.4-latest
+    environment: {DB_SERVER_HOST: db, POSTGRES_USER: zabbix, POSTGRES_PASSWORD: zabbix, POSTGRES_DB: zabbix, ZBX_SERVER_HOST: server, PHP_TZ: America/Sao_Paulo}
+    depends_on: [server]
+    ports: ["127.0.0.1:8081:8080"]
+  samba-host:
+    build: ./samba-host
+    hostname: samba-documenta
+    container_name: samba-documenta
+    ports: ["127.0.0.1:1445:445"]
