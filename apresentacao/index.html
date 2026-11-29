@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR" data-radius="sharp">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitorando o Samba com Zabbix | Grupo 4</title>
+<meta name="description" content="Grupo 4: monitoramento de um servidor Samba com Zabbix 6.4, alertas no Telegram e recuperação automática.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div class="bar"><i id="bar"></i></div>
+
+  <!-- 1 -->
+  <section class="slide s-title">
+    <h1 class="h xl"><span class="ln" style="--i:0">Monitorando</span><span class="ln" style="--i:1">o Samba</span><span class="ln acc" style="--i:2">com Zabbix.</span></h1>
+    <p class="sub rise" style="--i:4">Um servidor de arquivos da Documenta, vigiado por template, alertas no Telegram e recuperação automática.</p>
+
+    <div class="win live rise" style="--i:3">
+      <div class="win-top"><span class="dot"></span><span class="win-title">Samba Documenta (Grupo 4)</span><span class="chip ok" id="avail">agente disponível</span></div>
+      <ul class="metrics" id="metrics">
+        <li data-k="disk"><span class="k">Disco /, usado</span><svg class="spark" viewBox="0 0 160 40"></svg><span class="v">83,9%</span><span class="chip des">Desastre</span></li>
+        <li data-k="mem"><span class="k">Memória, uso</span><svg class="spark" viewBox="0 0 160 40"></svg><span class="v">30,7%</span><span class="chip alta">Alta</span></li>
+        <li data-k="cpu"><span class="k">CPU, utilização</span><svg class="spark" viewBox="0 0 160 40"></svg><span class="v">1,1%</span><span class="chip ok">Em dia</span></li>
+        <li data-k="smbd"><span class="k">Processos smbd</span><svg class="spark" viewBox="0 0 160 40"></svg><span class="v">3</span><span class="chip ok">Em dia</span></li>
+        <li data-k="port"><span class="k">Porta SMB 445</span><svg class="spark" viewBox="0 0 160 40"></svg><span class="v">aberta</span><span class="chip ok">Em dia</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide s-flow">
+    <h2 class="h"><span class="ln" style="--i:0">Se o smbd para,</span><span class="ln mut" style="--i:1">ninguém trabalha.</span></h2>
+    <p class="sub wide rise" style="--i:3">O Zabbix consulta o agente no servidor Samba, avisa no Telegram e tenta levantar o serviço sozinho.</p>
+
+    <div class="flow rise" style="--i:4">
+      <svg class="wires" viewBox="0 0 1680 330" aria-hidden="true">
+        <path id="w1" d="M320 150 H453"/><path id="w2" d="M906 150 H773"/><path id="w3" d="M1226 150 H1359"/>
+        <circle r="7" class="pulse"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#w1"/></animateMotion></circle>
+        <circle r="7" class="pulse"><animateMotion dur="2.2s" repeatCount="indefinite" begin=".5s"><mpath href="#w2"/></animateMotion></circle>
+        <circle r="7" class="pulse a"><animateMotion dur="1.6s" repeatCount="indefinite" begin=".9s"><mpath href="#w3"/></animateMotion></circle>
+        <text x="386" y="190">SMB</text><text x="386" y="216">445</text>
+        <text x="840" y="190">agente</text><text x="840" y="216">10050</text>
+        <text x="1292" y="190">API</text><text x="1292" y="216">do bot</text>
+      </svg>
+      <div class="node" style="left:0"><div class="ic-row"><svg class="ic-ui" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Cliente</h3><p>abre e edita<br>relatorio.txt</p></div>
+      <div class="node hot" style="left:453px"><div class="ic-row"><img src="icons/ubuntu.svg" alt="Ubuntu" width="52" height="52"></div><h3>Servidor Samba</h3><p>smbd + zabbix-agent<br>share documentos</p></div>
+      <div class="node" style="left:906px"><div class="ic-row"><img src="icons/zabbix.svg" alt="Zabbix" class="wide" width="112" height="31"><img src="icons/docker.svg" alt="Docker" width="48" height="35"><img src="icons/postgres.svg" alt="PostgreSQL" width="42" height="43"></div><h3>Zabbix Server</h3><p>template, triggers,<br>ações, Docker</p></div>
+      <div class="node" style="left:1359px"><div class="ic-row"><img src="icons/telegram.svg" alt="Telegram" width="52" height="52"></div><h3>Telegram</h3><p>problema e<br>recuperação</p></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide s-tpl">
+    <div class="col">
+      <h2 class="h"><span class="ln" style="--i:0">Um template.</span><span class="ln" style="--i:1">Quatro áreas.</span></h2>
+      <p class="sub rise" style="--i:3">Vinculado a um host separado do Zabbix Server, para o Samba ser monitorado de fora.</p>
+      <ul class="counts rise" style="--i:4"><li><b>10</b>itens</li><li><b>5</b>triggers</li><li><b>4</b>gráficos</li></ul>
+    </div>
+    <div class="win tbl rise" style="--i:3">
+      <div class="win-top"><span class="dot"></span><span class="win-title">Template Grupo 4 - Samba (Documenta)</span></div>
+      <div class="row"><h3>Disco</h3><p class="mono">vfs.fs.size[/,free|used|total|pused]</p><p class="tr"><span class="chip alta">Alta</span> 50% a 60%<br><span class="chip des">Desastre</span> acima de 60%</p></div>
+      <div class="row"><h3>CPU</h3><p class="mono">system.cpu.util</p><p class="tr"><span class="chip alta">Alta</span> acima de 30% por 1 min</p></div>
+      <div class="row"><h3>Memória</h3><p class="mono">vm.memory.size[total|available|pused]</p><p class="tr"><span class="chip alta">Alta</span> acima de 30% por 1 min</p></div>
+      <div class="row"><h3>Serviço</h3><p class="mono">proc.num[smbd]<br>net.tcp.service[tcp,,445]</p><p class="tr"><span class="chip des">Desastre</span> smbd com zero processos</p></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide s-sim light">
+    <h2 class="h"><span class="ln" style="--i:0">Arraste o uso.</span><span class="ln acc" style="--i:1">Veja o alarme.</span></h2>
+    <div class="win paper rise" style="--i:3">
+      <div class="win-top"><span class="dot"></span><span class="win-title">Teste das triggers</span>
+        <div class="tabs" role="tablist"><button role="tab" data-m="disco" aria-selected="true">Disco</button><button role="tab" data-m="cpu" aria-selected="false">CPU</button><button role="tab" data-m="mem" aria-selected="false">Memória</button></div>
+      </div>
+      <div class="sim">
+        <div class="gauge"><div class="track" id="track"><i class="z z1"></i><i class="z z2"></i><i class="z z3"></i><i class="thumb" id="thumb"></i></div>
+          <input id="range" type="range" min="0" max="100" value="42" aria-label="Percentual de uso simulado">
+          <div class="ticks"><span>0%</span><span id="tk1">50%</span><span id="tk2">60%</span><span>100%</span></div></div>
+        <div class="readout" id="readout"><div class="val"><span id="val">42</span><small>%</small></div><div><span class="chip ok big" id="state">Em dia</span><p class="mono" id="rule">Nenhuma trigger ativa.</p></div></div>
+      </div>
+    </div>
+    <p class="note rise" style="--i:5">Limites baixos de propósito para forçar as notificações na demonstração. Em produção seriam 80% a 90%.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide s-tg">
+    <div class="col">
+      <h2 class="h"><span class="ln" style="--i:0">Problema e</span><span class="ln" style="--i:1">recuperação,</span><span class="ln mut" style="--i:2">no Telegram.</span></h2>
+      <p class="sub rise" style="--i:4">Uma ação do Zabbix avisa quando qualquer trigger dispara e de novo quando ela é resolvida.</p>
+    </div>
+    <div class="chat rise" style="--i:3" data-img="img/telegram.png">
+      <div class="chat-top"><img src="icons/telegram.svg" alt="" width="40" height="40"><div><b>Zabbix · Grupo 4</b><span>bot</span></div></div>
+      <div class="bub prob"><b>Problem: Samba/Disco: uso DESASTRE (84.09 %) em Samba Documenta (Grupo 4)</b><span>Severidade: Disaster · Host: Samba-Documenta</span></div>
+      <div class="bub rec"><b>Resolved: Samba/Disco: uso DESASTRE em Samba Documenta (Grupo 4)</b><span>Problema resolvido</span></div>
+    </div>
+    <p class="note rise" style="--i:5">Mensagens de exemplo no formato da ação. Substituir pelo print real em img/telegram.png.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide s-svc">
+    <h2 class="h"><span class="ln" style="--i:0">Derrubar de propósito</span><span class="ln acc" style="--i:1">para provar.</span></h2>
+    <ol class="steps rise" style="--i:3" id="steps">
+      <li><i>1</i><b>Detecção</b><span>smbd chega a 0</span></li>
+      <li><i>2</i><b>Alerta</b><span>Telegram avisa</span></li>
+      <li><i>3</i><b>Ação</b><span>comando remoto</span></li>
+      <li><i>4</i><b>Retorno</b><span>smbd de volta</span></li>
+      <li><i>5</i><b>Recuperação</b><span>problema resolvido</span></li>
+    </ol>
+    <div class="win term rise" style="--i:4">
+      <div class="win-top"><span class="dot"></span><span class="win-title">sequência esperada</span><button class="ghost" id="replay">Repetir (R)</button></div>
+      <pre id="log"></pre>
+    </div>
+    <p class="note rise" style="--i:5">A parada controlada e o restart automático serão mostrados ao vivo. O log acima é a sequência esperada.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide s-fail">
+    <h2 class="h"><span class="ln" style="--i:0">Acessa,</span><span class="ln acc" style="--i:1">mas não grava.</span></h2>
+    <div class="pair">
+      <div class="win rise" style="--i:3"><div class="win-top"><span class="dot"></span><span class="win-title">cliente</span></div>
+<pre>smb: \&gt; ls
+  relatorio.txt        31
+
+smb: \&gt; put relatorio.txt
+<em class="err">NT_STATUS_ACCESS_DENIED</em></pre>
+        <p class="cap">O serviço continua de pé e o usuário autentica. A escrita é que falha.</p></div>
+      <div class="win rise" style="--i:4"><div class="win-top"><span class="dot"></span><span class="win-title">/etc/samba/smb.conf</span></div>
+<pre>[documentos]
+  path = /srv/documentos
+  valid users = usuario
+<em class="del">- read only = yes</em><em class="add">+ read only = no</em></pre>
+        <p class="cap">Conferir o smb.conf e as permissões do diretório, reiniciar o smbd e repetir a gravação.</p></div>
+    </div>
+    <p class="note rise" style="--i:5">Cenário a simular na demonstração. O trecho do smb.conf segue o ambiente de teste do repositório.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide s-proof light">
+    <h2 class="h"><span class="ln" style="--i:0">Do nosso Zabbix,</span><span class="ln mut" style="--i:1">sem maquiagem.</span></h2>
+    <div class="shots">
+      <figure class="shot rise" style="--i:3" data-img="img/template.png" data-name="Template importado"></figure>
+      <figure class="shot rise" style="--i:4" data-img="img/host.png" data-name="Host com agente disponível"></figure>
+      <figure class="shot rise" style="--i:5" data-img="img/graficos.png" data-name="Gráficos do host"></figure>
+      <figure class="shot rise" style="--i:6" data-img="img/telegram-real.png" data-name="Alertas no Telegram"></figure>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide s-end acc-ground">
+    <h2 class="h xl"><span class="ln" style="--i:0">Samba</span><span class="ln" style="--i:1">de pé.</span></h2>
+    <ul class="crew rise" style="--i:3"><li>Pedro Augusto Silva</li><li>Guilherme Motta</li><li>Werner</li><li>Karyta</li><li>João</li></ul>
+    <p class="meta rise" style="--i:5">github.com/pedrin0405/samba-zabbix</p>
+  </section>
+
+  <div class="hud"><span>Grupo 4 · Administração e Gerência de Redes · ULBRA</span><span id="count">01 / 09</span></div>
+</div>
+<button class="nav" id="prev" aria-label="Slide anterior">←</button>
+<button class="nav" id="next" aria-label="Próximo slide">→</button>
+<div class="hint" id="hint">← → navegar · F tela cheia · T cronômetro · R repetir</div>
+<div class="timer" id="timer" hidden>00:00</div>
+<script src="deck.js"></script>
+</body>
+</html>
