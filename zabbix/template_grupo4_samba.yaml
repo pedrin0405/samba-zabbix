@@ -1,0 +1,231 @@
+zabbix_export:
+  version: '6.4'
+  template_groups:
+    - uuid: a3aa18dc57774f9680eca7d96c972d6a
+      name: Templates/Grupo 4 - Samba
+  templates:
+    - uuid: d0dcad83358f4c8a894fc1c5c33814c6
+      template: 'Template Grupo 4 - Samba Documenta'
+      name: 'Template Grupo 4 - Samba (Documenta)'
+      description: 'Grupo 4 - Servico monitorado: Samba (smbd). Disco, CPU, Memoria e Servico.'
+      groups:
+        - name: Templates/Grupo 4 - Samba
+      items:
+      - uuid: 5769e43fbb7f47e1a7c5e98b77da6fcb
+        name: 'Disco /: espaco livre'
+        key: 'vfs.fs.size[/,free]'
+        delay: 1m
+        history: 7d
+        trends: 90d
+        value_type: FLOAT
+        units: 'B'
+        description: 'Espaco livre no filesystem raiz'
+        tags:
+          - tag: Application
+            value: Disco
+
+      - uuid: 58dc282e52564747b25843a15b248c97
+        name: 'Disco /: espaco usado'
+        key: 'vfs.fs.size[/,used]'
+        delay: 1m
+        history: 7d
+        trends: 90d
+        value_type: FLOAT
+        units: 'B'
+        description: 'Espaco usado no filesystem raiz'
+        tags:
+          - tag: Application
+            value: Disco
+
+      - uuid: b606d558ae9d4f0caef704b2c5b902eb
+        name: 'Disco /: espaco total'
+        key: 'vfs.fs.size[/,total]'
+        delay: 1m
+        history: 7d
+        trends: 90d
+        value_type: FLOAT
+        units: 'B'
+        description: 'Espaco total do filesystem raiz'
+        tags:
+          - tag: Application
+            value: Disco
+
+      - uuid: d1c34c612d5f49788913369b034e8540
+        name: 'Disco /: espaco usado (%)'
+        key: 'vfs.fs.size[/,pused]'
+        delay: 1m
+        history: 7d
+        trends: 90d
+        value_type: FLOAT
+        units: '%'
+        description: 'Percentual usado; base das triggers de disco'
+        tags:
+          - tag: Application
+            value: Disco
+        triggers:
+          - uuid: 5c48c50f7be04341bd09b40f979d0532
+            expression: 'last(/Template Grupo 4 - Samba Documenta/vfs.fs.size[/,pused])>50 and last(/Template Grupo 4 - Samba Documenta/vfs.fs.size[/,pused])<=60'
+            name: 'Samba/Disco: uso alto ({ITEM.LASTVALUE1}) em {HOST.NAME}'
+            priority: HIGH
+            description: 'Espaco usado entre 50% e 60% (valor real costuma ser 80-90%).'
+            tags:
+              - tag: Grupo
+                value: '4'
+          - uuid: b210205357c545139de5f5542ac1a3e9
+            expression: 'last(/Template Grupo 4 - Samba Documenta/vfs.fs.size[/,pused])>60'
+            name: 'Samba/Disco: uso DESASTRE ({ITEM.LASTVALUE1}) em {HOST.NAME}'
+            priority: DISASTER
+            description: 'Espaco usado acima de 60% (valor real costuma ser 90% ou mais).'
+            tags:
+              - tag: Grupo
+                value: '4'
+
+      - uuid: f1067d195abe4cfd8a30aeb4b59c869e
+        name: 'CPU: utilizacao (%)'
+        key: 'system.cpu.util'
+        delay: 1m
+        history: 7d
+        trends: 90d
+        value_type: FLOAT
+        units: '%'
+        description: 'Utilizacao total da CPU'
+        tags:
+          - tag: Application
+            value: CPU
+        triggers:
+          - uuid: cd69c2910d154095948c44287a6abdae
+            expression: 'avg(/Template Grupo 4 - Samba Documenta/system.cpu.util,1m)>30'
+            name: 'Samba/CPU: utilizacao alta ({ITEM.LASTVALUE1}) em {HOST.NAME}'
+            priority: HIGH
+            description: 'CPU acima de 30% por 1 minuto (valor real costuma ser 80% ou mais).'
+            tags:
+              - tag: Grupo
+                value: '4'
+
+      - uuid: 5196e793b0464e9b9d634c094a70607a
+        name: 'Memoria: total'
+        key: 'vm.memory.size[total]'
+        delay: 1m
+        history: 7d
+        trends: 90d
+        value_type: FLOAT
+        units: 'B'
+        description: 'Memoria total'
+        tags:
+          - tag: Application
+            value: Memoria
+
+      - uuid: 5e02c54bea354cf8ba337081fc295e84
+        name: 'Memoria: livre (disponivel)'
+        key: 'vm.memory.size[available]'
+        delay: 1m
+        history: 7d
+        trends: 90d
+        value_type: FLOAT
+        units: 'B'
+        description: 'Memoria disponivel'
+        tags:
+          - tag: Application
+            value: Memoria
+
+      - uuid: 7d0ed53e4f974ed4b2fa525bf066f35d
+        name: 'Memoria: utilizacao (%)'
+        key: 'vm.memory.size[pused]'
+        delay: 1m
+        history: 7d
+        trends: 90d
+        value_type: FLOAT
+        units: '%'
+        description: 'Percentual de memoria em uso'
+        tags:
+          - tag: Application
+            value: Memoria
+        triggers:
+          - uuid: 69d2628fabe449cb806a1a02cbd24fa2
+            expression: 'avg(/Template Grupo 4 - Samba Documenta/vm.memory.size[pused],1m)>30'
+            name: 'Samba/Memoria: utilizacao alta ({ITEM.LASTVALUE1}) em {HOST.NAME}'
+            priority: HIGH
+            description: 'Memoria acima de 30% por 1 minuto (valor real costuma ser maior).'
+            tags:
+              - tag: Grupo
+                value: '4'
+
+      - uuid: bb06a0b467c247e6a6fb713cd8443b30
+        name: 'Samba: processos smbd em execucao'
+        key: 'proc.num[smbd]'
+        delay: 10s
+        history: 7d
+        trends: 90d
+        value_type: UNSIGNED
+        units: ''
+        description: 'Numero de processos smbd (0 = servico parado)'
+        tags:
+          - tag: Application
+            value: Servico
+        triggers:
+          - uuid: c1180e7a429a4ade88559f0c27a3ce34
+            expression: 'last(/Template Grupo 4 - Samba Documenta/proc.num[smbd])=0'
+            name: 'Samba: servico smbd PARADO em {HOST.NAME}'
+            priority: DISASTER
+            description: 'Nenhum processo smbd em execucao: compartilhamento SMB indisponivel.'
+            tags:
+              - tag: Grupo
+                value: '4'
+
+      - uuid: d86ce0cc15a04526823ba20188274963
+        name: 'Samba: porta SMB 445 (1=ok, 0=falha)'
+        key: 'net.tcp.service[tcp,,445]'
+        delay: 30s
+        history: 7d
+        trends: 90d
+        value_type: UNSIGNED
+        units: ''
+        description: 'Verifica se a porta 445 aceita conexoes'
+        tags:
+          - tag: Application
+            value: Servico
+  graphs:
+  - uuid: a939fd7568cb48e381a8507497afc807
+    name: 'Samba - Disco / (livre, usado, total)'
+    graph_items:
+      - color: 199C0D
+        item:
+          host: 'Template Grupo 4 - Samba Documenta'
+          key: 'vfs.fs.size[/,free]'
+      - color: F63100
+        item:
+          host: 'Template Grupo 4 - Samba Documenta'
+          key: 'vfs.fs.size[/,used]'
+      - color: 2774A4
+        item:
+          host: 'Template Grupo 4 - Samba Documenta'
+          key: 'vfs.fs.size[/,total]'
+
+  - uuid: 1224a129ee1f4db18ad7ecaf9413e773
+    name: 'Samba - CPU (utilizacao)'
+    graph_items:
+      - color: F63100
+        item:
+          host: 'Template Grupo 4 - Samba Documenta'
+          key: 'system.cpu.util'
+
+  - uuid: 919468150793402f853692d42bfd8e80
+    name: 'Samba - Memoria (total, livre, utilizacao)'
+    graph_items:
+      - color: 2774A4
+        item:
+          host: 'Template Grupo 4 - Samba Documenta'
+          key: 'vm.memory.size[total]'
+      - color: 199C0D
+        item:
+          host: 'Template Grupo 4 - Samba Documenta'
+          key: 'vm.memory.size[available]'
+
+  - uuid: 246c9c69d3004ee1be35ae473da1aeba
+    name: 'Samba - Servico smbd (processos)'
+    graph_items:
+      - color: 199C0D
+        item:
+          host: 'Template Grupo 4 - Samba Documenta'
+          key: 'proc.num[smbd]'
+
